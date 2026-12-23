@@ -36,11 +36,24 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      
       - name: Build APK
-        run: gradle -p project assembleDebug
+        run: |
+          PROJECT_DIR=$(find project -type f \( -name settings.gradle -o -name settings.gradle.kts \) -printf '%h\n' | head -n 1)
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "Gradle project not found"
+            find project -maxdepth 5 -type f
+            exit 1
+          fi
+          echo "Building from: $PROJECT_DIR"
+          gradle -p "$PROJECT_DIR" assembleDebug
+          find "$PROJECT_DIR" -name app-debug.apk -exec cp {} PS-FINANCE.apk \;
 
+
+ 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: PS-FINANCE-APK
-          path: project/app/build/outputs/apk/debug/app-debug.apk
+          path: PS-FINANCE.apk
+
